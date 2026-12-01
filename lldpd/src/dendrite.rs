@@ -128,11 +128,7 @@ mod dendrite_smf {
             .map_err(|e| LldpdError::DpdClientError(e.to_string()))?
             .into_inner()
         {
-            links.insert(format!(
-                "{}/{}",
-                l.port_id.to_string(),
-                l.link_id.to_string()
-            ));
+            links.insert(format!("{}/{}", l.port_id, l.link_id));
         }
         Ok(links)
     }
@@ -187,9 +183,9 @@ pub async fn link_monitor(g: std::sync::Arc<crate::Global>) {
 pub async fn dpd_init(
     log: &slog::Logger,
     opts: crate::Opt,
-) -> Option<dpd_client::Client> {
+) -> LldpdResult<Option<dpd_client::Client>> {
     if opts.no_dpd {
-        None
+        Ok(None)
     } else {
         let host = opts.host.unwrap_or_else(|| "[::1]".to_string());
         let port = opts.port.unwrap_or(dpd_client::default_port());
@@ -199,13 +195,18 @@ pub async fn dpd_init(
             log: log.new(slog::o!("unit" => "lldpd-client")),
         };
         let client =
-            Client::new(&format!("http://{host}:{port}"), client_state);
+            Client::new(&format!("http://{host}:{port}"), client_state)
+                .map_err(|e| {
+                    LldpdError::DpdClientError(format!(
+                        "client initialization failed: {e:?}"
+                    ))
+                })?;
 
         info!(
             log,
             "connected to dpd running {}",
             dpd_version(log, &client).await
         );
-        Some(client)
+        Ok(Some(client))
     }
 }

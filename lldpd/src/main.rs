@@ -234,7 +234,7 @@ async fn run_lldpd(opts: Opt) -> LldpdResult<()> {
         &log,
         switchinfo.clone(),
         #[cfg(feature = "dendrite")]
-        dendrite::dpd_init(&log, opts.clone()).await,
+        dendrite::dpd_init(&log, opts.clone()).await?,
     ));
 
     #[cfg(feature = "smf")]
