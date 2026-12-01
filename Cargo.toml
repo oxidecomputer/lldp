@@ -26,7 +26,7 @@ lldpd-types-versions = { path = "lldpd-types/versions" }
 protocol = { path = "protocol" }
 
 # oxide dependencies from github
-dpd-client = { git = "https://github.com/oxidecomputer/dendrite", branch = "main" }
+dpd-client = { git = "https://github.com/oxidecomputer/dendrite", rev = "0f581e3c2fdb17553ea4b702d2fffe1251bcf245" }
 omicron-common = { git = "https://github.com/oxidecomputer/omicron", branch = "main" }
 openapi-lint = { git = "https://github.com/oxidecomputer/openapi-lint", branch = "main" }
 gateway-client = { git = "https://github.com/oxidecomputer/omicron", branch = "main" }
