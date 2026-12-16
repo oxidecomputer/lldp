@@ -30,7 +30,7 @@ fn collect_misc(dst: &str) -> Result<()> {
 fn illumos_package() -> Result<()> {
     let dist_root = "target/dist";
     fs::create_dir_all(dist_root).with_context(|| "Creating {dist_root}")?;
-    let manifest = format!("{}/manifest", &dist_root);
+    let manifest = format!("{}/manifest", dist_root);
     let proto_root = "target/proto";
     let fmri = format!("pkg://oxide/system/lldp@{}", env!("CARGO_PKG_VERSION"));
 
@@ -73,7 +73,7 @@ fn illumos_package() -> Result<()> {
     }
 
     // build a temporary repo
-    let repo_dir = format!("{}/repo", &dist_root);
+    let repo_dir = format!("{}/repo", dist_root);
     fs::create_dir_all(&repo_dir)?;
     let _ = fs::remove_dir_all(&repo_dir);
     let status = Command::new("/usr/bin/pkgrepo")
@@ -171,7 +171,7 @@ pub fn global_package() -> Result<()> {
 
 pub async fn dist(release: bool, format: DistFormat) -> Result<()> {
     let proto_root = "target/proto";
-    let opt_root = format!("{}/opt/oxide", &proto_root);
+    let opt_root = format!("{}/opt/oxide", proto_root);
     let bin_root = format!("{opt_root}/bin");
 
     println!("cleaning up proto area");

@@ -423,7 +423,7 @@ async fn main() -> anyhow::Result<()> {
     let log = slog::Logger::root(slog::Discard, slog::o!());
 
     let api_log = log.new(slog::o!("unit" => "api"));
-    let client = Client::new(&format!("http://{host}:{port}"), api_log);
+    let client = Client::new(&format!("http://{host}:{port}"), api_log)?;
 
     match opts.cmd {
         Commands::BuildInfo => build_info(&client).await,
