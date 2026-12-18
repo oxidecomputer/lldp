@@ -7,7 +7,7 @@
 use crate::Global;
 use crate::LldpdError;
 use crate::LldpdResult;
-use protocol::macaddr::MacAddr;
+use lldpd_types::system_info::MacAddr;
 use tokio::io::unix::AsyncFd;
 
 mod pcap {

@@ -5,7 +5,6 @@
 // Copyright 2024 Oxide Computer Company
 
 use std::collections::BTreeSet;
-use std::convert::Into;
 use std::fmt;
 use std::net::IpAddr;
 
@@ -14,8 +13,11 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde::Serialize;
 
-use crate::macaddr::MacAddr;
 use crate::packet::LldpTlv;
+use lldpd_types::system_info::{
+    ChassisId, InterfaceNum, MacAddr, ManagementAddress, NetworkAddress,
+    PortId, SystemCapabilities,
+};
 
 pub type Error = anyhow::Error;
 pub type Result<T> = std::result::Result<T, Error>;
@@ -218,110 +220,12 @@ fn tlv_sanity_check(tlv: &LldpTlv, expected_type: TlvType) -> Result<()> {
     }
 }
 
-fn hex2str(data: &[u8]) -> String {
-    if data.is_empty() {
-        "null".to_string()
-    } else {
-        data.iter()
-            .map(|a| format!("{a:02x}"))
-            .collect::<Vec<String>>()
-            .join(":")
-    }
-}
-
 // IANA Address Family Numbers for the address types we currently support as
 // seen in:
 // https://www.iana.org/assignments/address-family-numbers/address-family-numbers.xhtml
 const IANA_IPV4: u8 = 1;
 const IANA_IPV6: u8 = 2;
 const IANA_802: u8 = 6;
-
-#[derive(
-    Clone,
-    Debug,
-    Hash,
-    PartialEq,
-    Eq,
-    PartialOrd,
-    Ord,
-    Deserialize,
-    JsonSchema,
-    Serialize,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum NetworkAddress {
-    //  IPv4 or IPv6
-    IpAddr(IpAddr),
-    // 802 (includes all 802 media plus Ethernet "canonical format")".
-    // This suggests that we need to be prepared for any 802 address, not just
-    // MAC addresses.
-    IEEE802(Vec<u8>),
-}
-
-impl From<IpAddr> for NetworkAddress {
-    fn from(addr: IpAddr) -> Self {
-        NetworkAddress::IpAddr(addr)
-    }
-}
-
-impl From<Vec<u8>> for NetworkAddress {
-    fn from(addr: Vec<u8>) -> Self {
-        NetworkAddress::IEEE802(addr)
-    }
-}
-
-impl fmt::Display for NetworkAddress {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match self {
-            NetworkAddress::IpAddr(ip) => write!(f, "IpAddr({ip})"),
-            NetworkAddress::IEEE802(addr) => {
-                write!(f, "IEEE802({})", hex2str(addr))
-            }
-        }
-    }
-}
-
-#[derive(
-    Clone,
-    Debug,
-    Hash,
-    PartialEq,
-    Eq,
-    PartialOrd,
-    Ord,
-    Deserialize,
-    JsonSchema,
-    Serialize,
-)]
-pub enum ChassisId {
-    ChassisComponent(String), // RFC 6993
-    InterfaceAlias(String),   // RFC 2863
-    PortComponent(String),    // RFC 6993
-    MacAddress(MacAddr),
-    NetworkAddress(NetworkAddress),
-    InterfaceName(String), // RFC 2863
-    LocallyAssigned(String),
-}
-
-impl fmt::Display for ChassisId {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match self {
-            ChassisId::ChassisComponent(s) => {
-                write!(f, "Chassis Component - {s}")
-            }
-            ChassisId::InterfaceAlias(s) => write!(f, "Interface Alias- {s}"),
-            ChassisId::PortComponent(s) => write!(f, "Port Component - {s}"),
-            ChassisId::MacAddress(mac) => write!(f, "Mac Address - {mac}"),
-            ChassisId::NetworkAddress(ip) => {
-                write!(f, "Network Address - {ip}")
-            }
-            ChassisId::InterfaceName(s) => write!(f, "Interface Name - {s}"),
-            ChassisId::LocallyAssigned(s) => {
-                write!(f, "Locally assigned - {s}")
-            }
-        }
-    }
-}
 
 // An address is represented as a string of octets, where the first two contain
 // the IANA registered number for the address type, and the remaining octects
@@ -339,7 +243,7 @@ fn addr_to_octets(addr: &NetworkAddress) -> Vec<u8> {
                 v.extend(ip.octets())
             }
         },
-        NetworkAddress::IEEE802(addr) => {
+        NetworkAddress::Ieee802(addr) => {
             v.push(IANA_802);
             v.extend(addr)
         }
@@ -371,7 +275,7 @@ fn addr_from_octets(data: &[u8]) -> Result<NetworkAddress> {
             }
             _ => Err(anyhow!("invalid sized IPv6 address in TLV")),
         },
-        IANA_802 => Ok(NetworkAddress::IEEE802(data[1..].to_vec())),
+        IANA_802 => Ok(NetworkAddress::Ieee802(data[1..].to_vec())),
         x => Err(anyhow!(format!(
             "unsupported address type {x} in TLV - len {len}"
         ))),
@@ -472,45 +376,6 @@ impl TryFrom<&LldpTlv> for ChassisId {
     }
 }
 
-#[derive(
-    Clone,
-    Debug,
-    Hash,
-    PartialEq,
-    Eq,
-    PartialOrd,
-    Ord,
-    Deserialize,
-    JsonSchema,
-    Serialize,
-)]
-pub enum PortId {
-    InterfaceAlias(String), // RFC 2863
-    PortComponent(String),  //  RFC 6933
-    MacAddress(MacAddr),
-    NetworkAddress(NetworkAddress),
-    InterfaceName(String),  // RFC 2863
-    AgentCircuitId(String), // RFC 3046
-    LocallyAssigned(String),
-}
-
-impl fmt::Display for PortId {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match self {
-            PortId::InterfaceAlias(s) => write!(f, "Interface Alias- {s}"),
-            PortId::PortComponent(s) => write!(f, "Port Component - {s}"),
-            PortId::MacAddress(mac) => write!(f, "Mac Address - {mac}"),
-            PortId::NetworkAddress(ip) => {
-                write!(f, "Network Address - {ip}")
-            }
-            PortId::InterfaceName(s) => write!(f, "Interface Name - {s}"),
-            PortId::AgentCircuitId(s) => write!(f, "Agent Circuit ID - {s}"),
-            PortId::LocallyAssigned(s) => {
-                write!(f, "Locally assigned - {s}")
-            }
-        }
-    }
-}
 impl TryFrom<&PortId> for LldpTlv {
     type Error = Error;
 
@@ -618,10 +483,57 @@ pub fn ttl_from_tlv(tlv: &LldpTlv) -> Result<u16> {
     }
 }
 
+/// Returns the index of a capability's bit in an LLDPDU's capabilities
+/// bitmask, as defined by table 8-4.  The table numbers the bits starting at 1
+/// rather than 0.
+fn capability_index(c: SystemCapabilities) -> u16 {
+    match c {
+        SystemCapabilities::Other => 1,
+        SystemCapabilities::Repeater => 2,
+        SystemCapabilities::MacBridgeComponent => 3,
+        SystemCapabilities::AccessPoint => 4,
+        SystemCapabilities::Router => 5,
+        SystemCapabilities::Telephone => 6,
+        SystemCapabilities::Docsis => 7,
+        SystemCapabilities::StationOnly => 8,
+        SystemCapabilities::CVlanComponent => 9,
+        SystemCapabilities::SVlanComponent => 10,
+        SystemCapabilities::MacRelayComponent => 11,
+    }
+}
+
+/// The inverse of `capability_index`.
+fn capability_from_index(index: u16) -> Result<SystemCapabilities> {
+    match index {
+        1 => Ok(SystemCapabilities::Other),
+        2 => Ok(SystemCapabilities::Repeater),
+        3 => Ok(SystemCapabilities::MacBridgeComponent),
+        4 => Ok(SystemCapabilities::AccessPoint),
+        5 => Ok(SystemCapabilities::Router),
+        6 => Ok(SystemCapabilities::Telephone),
+        7 => Ok(SystemCapabilities::Docsis),
+        8 => Ok(SystemCapabilities::StationOnly),
+        9 => Ok(SystemCapabilities::CVlanComponent),
+        10 => Ok(SystemCapabilities::SVlanComponent),
+        11 => Ok(SystemCapabilities::MacRelayComponent),
+        x => Err(anyhow!(format!("invalid capability: {x}"))),
+    }
+}
+
+#[test]
+fn verify_capability_index() -> Result<()> {
+    for index in 1..=11 {
+        assert_eq!(capability_index(capability_from_index(index)?), index);
+    }
+    assert!(capability_from_index(0).is_err());
+    assert!(capability_from_index(12).is_err());
+    Ok(())
+}
+
 fn capabilities_to_u16(all: &BTreeSet<SystemCapabilities>) -> u16 {
     let mut rval = 0;
     for c in all {
-        rval |= 1u16 << (*c as u16 - 1);
+        rval |= 1u16 << (capability_index(*c) - 1);
     }
     rval
 }
@@ -660,31 +572,13 @@ pub fn capabilities_from_tlv(
     let mut enabled = BTreeSet::new();
     for bit in 0u16..16u16 {
         if avail_bits & 1 << bit != 0 {
-            avail.insert((bit + 1).try_into()?);
+            avail.insert(capability_from_index(bit + 1)?);
         }
         if enabled_bits & 1 << bit != 0 {
-            enabled.insert((bit + 1).try_into()?);
+            enabled.insert(capability_from_index(bit + 1)?);
         }
     }
     Ok((avail, enabled))
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, JsonSchema, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum InterfaceNum {
-    Unknown(u32),
-    IfIndex(u32),
-    PortNumber(u32),
-}
-
-impl fmt::Display for InterfaceNum {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match self {
-            InterfaceNum::Unknown(id) => write!(f, "Unknown ({id})"),
-            InterfaceNum::IfIndex(id) => write!(f, "IfIndex ({id})"),
-            InterfaceNum::PortNumber(id) => write!(f, "PortNumber ({id})"),
-        }
-    }
 }
 
 #[derive(Debug, Clone)]
@@ -711,30 +605,6 @@ impl TryFrom<u8> for InterfaceNumSubtype {
 impl From<InterfaceNumSubtype> for u8 {
     fn from(x: InterfaceNumSubtype) -> u8 {
         x as u8
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, JsonSchema, Serialize)]
-pub struct ManagementAddress {
-    pub addr: NetworkAddress,
-    pub interface_num: InterfaceNum,
-    pub oid: Option<Vec<u8>>,
-}
-
-impl fmt::Display for ManagementAddress {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match &self.oid {
-            Some(oid) => {
-                write!(
-                    f,
-                    "{} {} (OID: {})",
-                    self.addr,
-                    self.interface_num,
-                    hex2str(oid)
-                )
-            }
-            None => write!(f, "{} ({})", self.addr, self.interface_num),
-        }
     }
 }
 
@@ -1127,65 +997,5 @@ fn verify_port_subtype() -> Result<()> {
 impl From<PortIdSubtype> for u8 {
     fn from(x: PortIdSubtype) -> u8 {
         x as u8
-    }
-}
-
-/// System Capabilities are defined by table 8-4.  In an LLDPDU a
-/// system's available and enabled capabilities are represented by bitmasks,
-/// with the value below acting as the index into that bitmask.
-#[derive(
-    Clone,
-    Copy,
-    Debug,
-    Hash,
-    Eq,
-    PartialEq,
-    PartialOrd,
-    Ord,
-    Deserialize,
-    JsonSchema,
-    Serialize,
-)]
-#[repr(u8)]
-pub enum SystemCapabilities {
-    Other = 1,
-    Repeater,
-    MacBridgeComponent,
-    AccessPoint,
-    Router,
-    Telephone,
-    Docsis,
-    StationOnly,
-    CVlanComponent,
-    SVlanComponent,
-    MacRelayComponent,
-}
-
-impl TryFrom<u16> for SystemCapabilities {
-    type Error = Error;
-
-    fn try_from(c: u16) -> Result<Self> {
-        match c {
-            1 => Ok(SystemCapabilities::Other),
-            2 => Ok(SystemCapabilities::Repeater),
-            3 => Ok(SystemCapabilities::MacBridgeComponent),
-            4 => Ok(SystemCapabilities::AccessPoint),
-            5 => Ok(SystemCapabilities::Router),
-            6 => Ok(SystemCapabilities::Telephone),
-            7 => Ok(SystemCapabilities::Docsis),
-            8 => Ok(SystemCapabilities::StationOnly),
-            9 => Ok(SystemCapabilities::CVlanComponent),
-            10 => Ok(SystemCapabilities::SVlanComponent),
-            11 => Ok(SystemCapabilities::MacRelayComponent),
-            x => Err(anyhow!(format!("invalid capability: {x}"))),
-        }
-    }
-}
-
-impl From<SystemCapabilities> for u16 {
-    fn from(x: SystemCapabilities) -> u16 {
-        // The RFD defines the bit indices starting at 1 rather than 0, so
-        // we need to subtract one from the index when computing the bitmask.
-        1u16 << (x as u16 - 1)
     }
 }

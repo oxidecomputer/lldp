@@ -6,8 +6,8 @@
 
 use anyhow::anyhow;
 
-use crate::macaddr::MacAddr;
 use crate::types::Result;
+use lldpd_types::system_info::MacAddr;
 
 pub const ETHER_VLAN: u16 = 0x8100;
 pub const ETHER_LLDP: u16 = 0x88cc;

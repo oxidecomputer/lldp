@@ -19,8 +19,8 @@ use super::types;
 use crate::interfaces::InterfaceCfg;
 use crate::types::LldpdResult;
 use crate::LldpdError;
-use protocol::types::ChassisId;
-use protocol::types::PortId;
+use lldpd_types::system_info::ChassisId;
+use lldpd_types::system_info::PortId;
 
 // Given a property name within a group, return all the associated values as
 // a vec of strings.

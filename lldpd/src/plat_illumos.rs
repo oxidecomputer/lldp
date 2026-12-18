@@ -11,7 +11,7 @@ use tokio::process::Command;
 use crate::types::LldpdResult;
 use crate::Global;
 use crate::LldpdError;
-use protocol::macaddr::MacAddr;
+use lldpd_types::system_info::MacAddr;
 
 const DLADM: &str = "/usr/sbin/dladm";
 

@@ -42,4 +42,6 @@ pub mod system_info {
     pub use crate::v3::system_info::SystemCapabilities;
     pub use crate::v3::system_info::SystemCapabilityPathParams;
     pub use crate::v3::system_info::SystemInfo;
+
+    pub use crate::impls::system_info::MacError;
 }

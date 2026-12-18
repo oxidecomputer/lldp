@@ -16,7 +16,7 @@ use tokio::sync::Notify;
 use crate::types::LldpdResult;
 use crate::Global;
 use crate::LldpdError;
-use protocol::macaddr::MacAddr;
+use lldpd_types::system_info::MacAddr;
 
 /// Stub transport for macOS.  It never produces incoming packets (readable()
 /// returns a future that is always pending) and silently discards outgoing

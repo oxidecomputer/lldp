@@ -47,7 +47,6 @@ use slog::o;
 use crate::interfaces;
 use crate::Global;
 use crate::LldpdError;
-use protocol::types as protocol;
 
 type ApiServer = dropshot::HttpServer<Arc<Global>>;
 
@@ -198,8 +197,8 @@ impl LldpdApi for LldpdApiImpl {
         let interface = path.into_inner().iface;
         let params = params.into_inner();
         let cfg = interfaces::InterfaceCfg {
-            chassis_id: params.chassis_id.map(protocol::ChassisId::from),
-            port_id: params.port_id.map(protocol::PortId::from),
+            chassis_id: params.chassis_id,
+            port_id: params.port_id,
             system_name: params.system_name,
             system_description: params.system_description,
             port_description: params.port_description,
@@ -309,7 +308,7 @@ impl LldpdApi for LldpdApiImpl {
     ) -> Result<HttpResponseUpdatedNoContent, HttpError> {
         let global: &Global = rqctx.context();
         let inner = path.into_inner();
-        let val = protocol::ChassisId::from(body.into_inner());
+        let val = body.into_inner();
         interfaces::chassis_id_set(global, &inner.iface, val)
             .await
             .map_err(|e| e.into())
@@ -335,7 +334,7 @@ impl LldpdApi for LldpdApiImpl {
     ) -> Result<HttpResponseUpdatedNoContent, HttpError> {
         let global: &Global = rqctx.context();
         let inner = path.into_inner();
-        let val = protocol::PortId::from(body.into_inner());
+        let val = body.into_inner();
         interfaces::port_id_set(global, &inner.iface, val)
             .await
             .map_err(|e| e.into())

@@ -6,9 +6,9 @@ license = "MPL-2.0"
 
 [dependencies]
 chrono = { workspace = true, features = ["serde"] }
-protocol.workspace = true
 schemars = { workspace = true, features = ["chrono", "uuid1"] }
 serde.workspace = true
+thiserror.workspace = true
 uuid = { workspace = true, features = ["serde"] }
 
 [dev-dependencies]

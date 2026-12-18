@@ -14,7 +14,7 @@ use dpd_client::types::LinkId;
 use dpd_client::types::PortId;
 use dpd_client::Client;
 use dpd_client::ClientState;
-use protocol::macaddr::MacAddr;
+use lldpd_types::system_info::MacAddr;
 
 fn parse_link_name(name: &str) -> LldpdResult<(PortId, LinkId)> {
     let Some((port_id, link_id)) = name.split_once('/') else {
