@@ -4,36 +4,32 @@
 
 // Copyright 2026 Oxide Computer Company
 
-use std::collections::btree_map::Entry;
-use std::collections::BTreeMap;
-use std::collections::BTreeSet;
-use std::net::IpAddr;
-use std::ops::Bound;
-use std::sync::Arc;
-use std::sync::Mutex;
-use std::time::Duration;
-use std::time::Instant;
+use std::{
+    collections::{btree_map::Entry, BTreeMap, BTreeSet},
+    net::IpAddr,
+    ops::Bound,
+    sync::{Arc, Mutex},
+    time::{Duration, Instant},
+};
 
 use anyhow::anyhow;
 use chrono::Utc;
-use lldpd_types::neighbor::NeighborId;
-use lldpd_types::system_info::SystemInfo;
-use slog::debug;
-use slog::error;
-use slog::info;
-use slog::trace;
-use slog::warn;
+use lldpd_types::{
+    neighbor::NeighborId,
+    system_info::{
+        ChassisId, InterfaceNum, MacAddr, ManagementAddress, NetworkAddress,
+        PortId, SystemCapabilities, SystemInfo,
+    },
+};
+use slog::{debug, error, info, trace, warn};
 use tokio::sync::mpsc;
 
-use crate::errors::LldpdError;
-use crate::types;
-use crate::types::LldpdResult;
-use crate::Global;
+use crate::{errors::LldpdError, types, types::LldpdResult, Global};
 use plat::Transport;
-use protocol::macaddr::MacAddr;
-use protocol::packet::LldpTlv;
-use protocol::packet::Packet;
-use protocol::types::Lldpdu;
+use protocol::{
+    packet::{LldpTlv, Packet},
+    types::Lldpdu,
+};
 
 #[cfg(target_os = "illumos")]
 use crate::plat_illumos as plat;
@@ -62,8 +58,8 @@ pub struct Interface {
     pub disabled: bool,
 
     /// Configurable properties
-    pub chassis_id: Option<protocol::types::ChassisId>,
-    pub port_id: protocol::types::PortId,
+    pub chassis_id: Option<ChassisId>,
+    pub port_id: PortId,
     pub system_name: Option<String>,
     pub system_description: Option<String>,
     pub port_description: Option<String>,
@@ -117,8 +113,8 @@ pub struct Interface {
 /// Settings that can be updated via SMF
 #[derive(Debug)]
 pub struct InterfaceCfg {
-    pub chassis_id: Option<protocol::types::ChassisId>,
-    pub port_id: Option<protocol::types::PortId>,
+    pub chassis_id: Option<ChassisId>,
+    pub port_id: Option<PortId>,
     pub system_name: Option<String>,
     pub system_description: Option<String>,
     pub port_description: Option<String>,
@@ -224,7 +220,7 @@ pub fn build_lldpdu(
     // TODO-completeness: the available and enabled capabilities should be
     // configurable - not just hardcoded as "Router".
     let mut avail = BTreeSet::new();
-    avail.insert(protocol::types::SystemCapabilities::Router);
+    avail.insert(SystemCapabilities::Router);
     let enabled = avail.clone();
 
     // The advertised TTL is derived by multiplying the tx_interval by the
@@ -240,11 +236,11 @@ pub fn build_lldpdu(
         .as_ref()
         .unwrap_or(&switchinfo.management_addrs)
         .iter()
-        .map(|addr| protocol::types::ManagementAddress {
-            addr: (*addr).into(),
+        .map(|addr| ManagementAddress {
+            addr: NetworkAddress::IpAddr(*addr),
             // TODO-completeness: include an interface number with each
             // management address.
-            interface_num: protocol::types::InterfaceNum::Unknown(0),
+            interface_num: InterfaceNum::Unknown(0),
             oid: None,
         })
         .collect();
@@ -364,7 +360,7 @@ fn handle_packet(
         return;
     }
 
-    let id = NeighborId::new(&lldpdu);
+    let id = NeighborId::from(&lldpdu);
     // Is this is new neighbor, an update from an old neighbor, or just a
     // periodic re-advertisement of the same old stuff?
     match iface.neighbors.entry(id.clone()) {
@@ -650,7 +646,7 @@ pub async fn interface_add(
 
     let port_id = cfg
         .port_id
-        .unwrap_or(protocol::types::PortId::InterfaceName(name.to_string()));
+        .unwrap_or(PortId::InterfaceName(name.to_string()));
     let (iface, mac) = plat::get_iface_and_mac(global, &name).await?;
 
     let mut iface_hash = global.interfaces.lock().unwrap();
@@ -843,7 +839,7 @@ pub async fn disabled_set(
 pub async fn chassis_id_set(
     g: &Global,
     name: &String,
-    chassis_id: protocol::types::ChassisId,
+    chassis_id: ChassisId,
 ) -> LldpdResult<()> {
     info!(g.log, "setting interface-level chassis ID";
 	    "iface" => name, "chassis_id" => chassis_id.to_string());
@@ -868,7 +864,7 @@ pub async fn chassis_id_del(g: &Global, name: &String) -> LldpdResult<()> {
 pub async fn port_id_set(
     g: &Global,
     name: &String,
-    port_id: protocol::types::PortId,
+    port_id: PortId,
 ) -> LldpdResult<()> {
     info!(g.log, "setting port ID";
 	    "iface" => name, "port_id" => port_id.to_string());

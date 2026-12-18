@@ -4,16 +4,16 @@
 
 // Copyright 2024 Oxide Computer Company
 
-use crate::Global;
-use crate::LldpdError;
-use crate::LldpdResult;
-use protocol::macaddr::MacAddr;
+use crate::{Global, LldpdError, LldpdResult};
+use lldpd_types::system_info::MacAddr;
 use tokio::io::unix::AsyncFd;
 
 mod pcap {
     use crate::ffi;
-    use std::ffi::{CStr, CString};
-    use std::sync::Mutex;
+    use std::{
+        ffi::{CStr, CString},
+        sync::Mutex,
+    };
 
     const PCAP_ERRBUF_SIZE: usize = 256;
 

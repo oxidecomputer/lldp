@@ -65,7 +65,7 @@ pub trait LldpdApi {
     }]
     async fn sys_set_chassis_id_v1(
         rqctx: RequestContext<Self::Context>,
-        body: TypedBody<protocol::types::ChassisId>,
+        body: TypedBody<v1::system_info::ChassisId>,
     ) -> Result<HttpResponseUpdatedNoContent, HttpError> {
         Self::sys_set_chassis_id(
             rqctx,
@@ -486,7 +486,7 @@ pub trait LldpdApi {
     async fn interface_set_chassis_id_v1(
         rqctx: RequestContext<Self::Context>,
         path: Path<v1::interfaces::InterfacePathParams>,
-        body: TypedBody<protocol::types::ChassisId>,
+        body: TypedBody<v1::system_info::ChassisId>,
     ) -> Result<HttpResponseUpdatedNoContent, HttpError> {
         Self::interface_set_chassis_id(
             rqctx,
@@ -539,7 +539,7 @@ pub trait LldpdApi {
     async fn interface_set_port_id_v1(
         rqctx: RequestContext<Self::Context>,
         path: Path<v1::interfaces::InterfacePathParams>,
-        body: TypedBody<protocol::types::PortId>,
+        body: TypedBody<v1::system_info::PortId>,
     ) -> Result<HttpResponseUpdatedNoContent, HttpError> {
         Self::interface_set_port_id(
             rqctx,

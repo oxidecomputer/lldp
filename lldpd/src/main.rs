@@ -4,19 +4,15 @@
 
 // Copyright 2026 Oxide Computer Company
 
-use std::collections::BTreeMap;
-use std::collections::BTreeSet;
-use std::net::IpAddr;
-use std::net::Ipv6Addr;
-use std::net::SocketAddr;
-use std::sync::Arc;
-use std::sync::Mutex;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    net::{IpAddr, Ipv6Addr, SocketAddr},
+    sync::{Arc, Mutex},
+};
 
 use lldpd_types::switch::SwitchIdentifiers;
-use signal_hook::consts::signal::*;
-use signal_hook::iterator::Signals;
-use slog::debug;
-use slog::info;
+use signal_hook::{consts::signal::*, iterator::Signals};
+use slog::{debug, info};
 use structopt::StructOpt;
 
 pub use errors::LldpdError;
@@ -88,7 +84,7 @@ impl Global {
 
 #[derive(Debug, Clone)]
 pub struct SwitchInfo {
-    pub chassis_id: protocol::types::ChassisId,
+    pub chassis_id: lldpd_types::system_info::ChassisId,
     pub system_name: Option<String>,
     pub system_description: Option<String>,
     pub management_addrs: BTreeSet<IpAddr>,
@@ -216,7 +212,9 @@ fn get_switchinfo(opts: &Opt) -> SwitchInfo {
         None => get_uname("-a"),
     };
     SwitchInfo {
-        chassis_id: protocol::types::ChassisId::ChassisComponent(chassis_id),
+        chassis_id: lldpd_types::system_info::ChassisId::ChassisComponent(
+            chassis_id,
+        ),
         system_name: Some(system_name),
         system_description: Some(system_description),
         management_addrs: BTreeSet::new(),

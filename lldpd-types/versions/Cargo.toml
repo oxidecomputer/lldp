@@ -5,11 +5,11 @@ edition = "2021"
 license = "MPL-2.0"
 
 [dependencies]
-chrono.workspace = true
-protocol.workspace = true
-schemars = { workspace = true, features = ["chrono"] }
+chrono = { workspace = true, features = ["serde"] }
+schemars = { workspace = true, features = ["chrono", "uuid1"] }
 serde.workspace = true
-uuid.workspace = true
+thiserror.workspace = true
+uuid = { workspace = true, features = ["serde"] }
 
 [dev-dependencies]
 serde_json.workspace = true

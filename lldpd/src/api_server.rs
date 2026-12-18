@@ -6,48 +6,30 @@
 
 //! LLDP HTTP API types and endpoint functions.
 
-use std::collections::HashMap;
-use std::net::SocketAddr;
-use std::sync::Arc;
+use std::{collections::HashMap, net::SocketAddr, sync::Arc};
 
-use dropshot::ClientSpecifiesVersionInHeader;
-use dropshot::EmptyScanParams;
-use dropshot::HttpError;
-use dropshot::HttpResponseDeleted;
-use dropshot::HttpResponseOk;
-use dropshot::HttpResponseUpdatedNoContent;
-use dropshot::PaginationParams;
-use dropshot::Path;
-use dropshot::Query;
-use dropshot::RequestContext;
-use dropshot::ResultsPage;
-use dropshot::TypedBody;
-use dropshot::VersionPolicy;
-use dropshot::WhichPage;
+use dropshot::{
+    ClientSpecifiesVersionInHeader, EmptyScanParams, HttpError,
+    HttpResponseDeleted, HttpResponseOk, HttpResponseUpdatedNoContent,
+    PaginationParams, Path, Query, RequestContext, ResultsPage, TypedBody,
+    VersionPolicy, WhichPage,
+};
 use lldpd_api::LldpdApi;
-use lldpd_types::build_info::BuildInfo;
-use lldpd_types::interfaces::Interface;
-use lldpd_types::interfaces::InterfaceAdd;
-use lldpd_types::interfaces::InterfaceAddressPathParams;
-use lldpd_types::interfaces::InterfaceCapabilityPathParams;
-use lldpd_types::interfaces::InterfacePathParams;
-use lldpd_types::neighbor::Neighbor;
-use lldpd_types::neighbor::NeighborId;
-use lldpd_types::neighbor::NeighborToken;
-use lldpd_types::switch::SwitchIdentifiers;
-use lldpd_types::system_info::ChassisId;
-use lldpd_types::system_info::PortId;
-use lldpd_types::system_info::SystemAddressPathParams;
-use lldpd_types::system_info::SystemCapabilityPathParams;
-use slog::debug;
-use slog::error;
-use slog::info;
-use slog::o;
+use lldpd_types::{
+    build_info::BuildInfo,
+    interfaces::{
+        Interface, InterfaceAdd, InterfaceAddressPathParams,
+        InterfaceCapabilityPathParams, InterfacePathParams,
+    },
+    neighbor::{Neighbor, NeighborId, NeighborToken},
+    switch::SwitchIdentifiers,
+    system_info::{
+        ChassisId, PortId, SystemAddressPathParams, SystemCapabilityPathParams,
+    },
+};
+use slog::{debug, error, info, o};
 
-use crate::interfaces;
-use crate::Global;
-use crate::LldpdError;
-use protocol::types as protocol;
+use crate::{interfaces, Global, LldpdError};
 
 type ApiServer = dropshot::HttpServer<Arc<Global>>;
 
@@ -198,8 +180,8 @@ impl LldpdApi for LldpdApiImpl {
         let interface = path.into_inner().iface;
         let params = params.into_inner();
         let cfg = interfaces::InterfaceCfg {
-            chassis_id: params.chassis_id.map(protocol::ChassisId::from),
-            port_id: params.port_id.map(protocol::PortId::from),
+            chassis_id: params.chassis_id,
+            port_id: params.port_id,
             system_name: params.system_name,
             system_description: params.system_description,
             port_description: params.port_description,
@@ -309,7 +291,7 @@ impl LldpdApi for LldpdApiImpl {
     ) -> Result<HttpResponseUpdatedNoContent, HttpError> {
         let global: &Global = rqctx.context();
         let inner = path.into_inner();
-        let val = protocol::ChassisId::from(body.into_inner());
+        let val = body.into_inner();
         interfaces::chassis_id_set(global, &inner.iface, val)
             .await
             .map_err(|e| e.into())
@@ -335,7 +317,7 @@ impl LldpdApi for LldpdApiImpl {
     ) -> Result<HttpResponseUpdatedNoContent, HttpError> {
         let global: &Global = rqctx.context();
         let inner = path.into_inner();
-        let val = protocol::PortId::from(body.into_inner());
+        let val = body.into_inner();
         interfaces::port_id_set(global, &inner.iface, val)
             .await
             .map_err(|e| e.into())
@@ -546,12 +528,8 @@ impl LldpdApi for LldpdApiImpl {
         ResultsPage::new(neighbors, &EmptyScanParams {}, |n: &Neighbor, _| {
             NeighborToken {
                 id: NeighborId {
-                    chassis_id: protocol::ChassisId::from(
-                        n.system_info.chassis_id.clone(),
-                    ),
-                    port_id: protocol::PortId::from(
-                        n.system_info.port_id.clone(),
-                    ),
+                    chassis_id: n.system_info.chassis_id.clone().into(),
+                    port_id: n.system_info.port_id.clone().into(),
                 },
             }
         })

@@ -3,24 +3,18 @@
 
 // Copyright 2024 Oxide Computer Company
 
-use std::collections::HashMap;
-use std::collections::HashSet;
-use std::sync::Arc;
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+};
 
 use anyhow::Context;
-use slog::error;
-use slog::info;
-use slog::trace;
-use smf_rs::PropertyGroup;
-use smf_rs::Snapshot;
+use slog::{error, info, trace};
+use smf_rs::{PropertyGroup, Snapshot};
 
-use super::interfaces;
-use super::types;
-use crate::interfaces::InterfaceCfg;
-use crate::types::LldpdResult;
-use crate::LldpdError;
-use protocol::types::ChassisId;
-use protocol::types::PortId;
+use super::{interfaces, types};
+use crate::{interfaces::InterfaceCfg, types::LldpdResult, LldpdError};
+use lldpd_types::system_info::{ChassisId, PortId};
 
 // Given a property name within a group, return all the associated values as
 // a vec of strings.

@@ -6,5 +6,4 @@
 
 //! Functional code for the latest versions of types.
 
-mod neighbor;
-mod system_info;
+pub(crate) mod system_info;

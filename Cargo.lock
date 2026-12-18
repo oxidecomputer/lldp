@@ -2282,7 +2282,6 @@ dependencies = [
  "dropshot 0.18.0",
  "dropshot-api-manager-types",
  "lldpd-types-versions",
- "protocol 0.1.0",
  "schemars",
  "serde",
 ]
@@ -2334,10 +2333,10 @@ name = "lldpd-types-versions"
 version = "0.1.0"
 dependencies = [
  "chrono",
- "protocol 0.1.0",
  "schemars",
  "serde",
  "serde_json",
+ "thiserror 1.0.69",
  "uuid",
 ]
 
@@ -3294,8 +3293,10 @@ name = "protocol"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "lldpd-types",
  "schemars",
  "serde",
+ "serde_json",
  "thiserror 1.0.69",
 ]
 

@@ -6,6 +6,10 @@ edition = "2021"
 
 [dependencies]
 anyhow.workspace = true
+lldpd-types.workspace = true
 serde.workspace = true
 schemars.workspace = true
 thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

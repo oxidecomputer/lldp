@@ -5,13 +5,10 @@
 // Copyright 2024 Oxide Computer Company
 
 use std::collections::BTreeMap;
-use tokio::io::unix::AsyncFd;
-use tokio::process::Command;
+use tokio::{io::unix::AsyncFd, process::Command};
 
-use crate::types::LldpdResult;
-use crate::Global;
-use crate::LldpdError;
-use protocol::macaddr::MacAddr;
+use crate::{types::LldpdResult, Global, LldpdError};
+use lldpd_types::system_info::MacAddr;
 
 const DLADM: &str = "/usr/sbin/dladm";
 

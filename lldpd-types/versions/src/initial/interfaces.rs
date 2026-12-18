@@ -6,11 +6,10 @@
 
 use std::net::IpAddr;
 
-use protocol::types::{ChassisId, PortId, SystemCapabilities};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::system_info::SystemInfo;
+use super::system_info::{ChassisId, PortId, SystemCapabilities, SystemInfo};
 
 #[derive(Deserialize, Serialize, JsonSchema)]
 pub struct InterfacePathParams {

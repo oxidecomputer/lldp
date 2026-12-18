@@ -6,8 +6,6 @@
 
 //! Client library for the LLDP daemon.
 
-use std::fmt;
-
 /// Return the default port on which the `lldpd` API server listens for clients.
 pub const fn default_port() -> u16 {
     ::lldpd_common::DEFAULT_LLDPD_PORT
@@ -20,20 +18,12 @@ progenitor::generate_api!(
     inner_type = slog::Logger,
     hooks = Expected,
     derives = [PartialEq],
- replace = {
+    replace = {
+        InterfaceNum = lldpd_types_versions::latest::system_info::InterfaceNum,
         ManagementAddress = lldpd_types_versions::latest::system_info::ManagementAddress,
         NetworkAddress = lldpd_types_versions::latest::system_info::NetworkAddress,
+        MacAddr = lldpd_types_versions::latest::system_info::MacAddr,
     }
 );
 
 progenitor_extras::slog_hooks::impl_slog_client_hooks!(Client);
-
-impl fmt::Display for types::MacAddr {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(
-            f,
-            "{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
-            self.a[0], self.a[1], self.a[2], self.a[3], self.a[4], self.a[5]
-        )
-    }
-}

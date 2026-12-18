@@ -31,6 +31,8 @@ pub mod switch {
 }
 
 pub mod system_info {
+    pub use crate::v1::system_info::InterfaceNum;
+    pub use crate::v1::system_info::MacAddr;
     pub use crate::v1::system_info::SystemAddressPathParams;
 
     pub use crate::v3::system_info::ChassisId;
@@ -40,4 +42,6 @@ pub mod system_info {
     pub use crate::v3::system_info::SystemCapabilities;
     pub use crate::v3::system_info::SystemCapabilityPathParams;
     pub use crate::v3::system_info::SystemInfo;
+
+    pub use crate::impls::system_info::MacError;
 }

@@ -8,6 +8,5 @@ license = "MPL-2.0"
 dropshot.workspace = true
 dropshot-api-manager-types.workspace = true
 lldpd-types-versions.workspace = true
-protocol.workspace = true
 schemars.workspace = true
 serde.workspace = true
