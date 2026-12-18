@@ -4,42 +4,32 @@
 
 // Copyright 2026 Oxide Computer Company
 
-use std::collections::btree_map::Entry;
-use std::collections::BTreeMap;
-use std::collections::BTreeSet;
-use std::net::IpAddr;
-use std::ops::Bound;
-use std::sync::Arc;
-use std::sync::Mutex;
-use std::time::Duration;
-use std::time::Instant;
+use std::{
+    collections::{btree_map::Entry, BTreeMap, BTreeSet},
+    net::IpAddr,
+    ops::Bound,
+    sync::{Arc, Mutex},
+    time::{Duration, Instant},
+};
 
 use anyhow::anyhow;
 use chrono::Utc;
-use lldpd_types::neighbor::NeighborId;
-use lldpd_types::system_info::ChassisId;
-use lldpd_types::system_info::InterfaceNum;
-use lldpd_types::system_info::MacAddr;
-use lldpd_types::system_info::ManagementAddress;
-use lldpd_types::system_info::NetworkAddress;
-use lldpd_types::system_info::PortId;
-use lldpd_types::system_info::SystemCapabilities;
-use lldpd_types::system_info::SystemInfo;
-use slog::debug;
-use slog::error;
-use slog::info;
-use slog::trace;
-use slog::warn;
+use lldpd_types::{
+    neighbor::NeighborId,
+    system_info::{
+        ChassisId, InterfaceNum, MacAddr, ManagementAddress, NetworkAddress,
+        PortId, SystemCapabilities, SystemInfo,
+    },
+};
+use slog::{debug, error, info, trace, warn};
 use tokio::sync::mpsc;
 
-use crate::errors::LldpdError;
-use crate::types;
-use crate::types::LldpdResult;
-use crate::Global;
+use crate::{errors::LldpdError, types, types::LldpdResult, Global};
 use plat::Transport;
-use protocol::packet::LldpTlv;
-use protocol::packet::Packet;
-use protocol::types::Lldpdu;
+use protocol::{
+    packet::{LldpTlv, Packet},
+    types::Lldpdu,
+};
 
 #[cfg(target_os = "illumos")]
 use crate::plat_illumos as plat;

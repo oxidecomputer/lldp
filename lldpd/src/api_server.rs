@@ -6,47 +6,30 @@
 
 //! LLDP HTTP API types and endpoint functions.
 
-use std::collections::HashMap;
-use std::net::SocketAddr;
-use std::sync::Arc;
+use std::{collections::HashMap, net::SocketAddr, sync::Arc};
 
-use dropshot::ClientSpecifiesVersionInHeader;
-use dropshot::EmptyScanParams;
-use dropshot::HttpError;
-use dropshot::HttpResponseDeleted;
-use dropshot::HttpResponseOk;
-use dropshot::HttpResponseUpdatedNoContent;
-use dropshot::PaginationParams;
-use dropshot::Path;
-use dropshot::Query;
-use dropshot::RequestContext;
-use dropshot::ResultsPage;
-use dropshot::TypedBody;
-use dropshot::VersionPolicy;
-use dropshot::WhichPage;
+use dropshot::{
+    ClientSpecifiesVersionInHeader, EmptyScanParams, HttpError,
+    HttpResponseDeleted, HttpResponseOk, HttpResponseUpdatedNoContent,
+    PaginationParams, Path, Query, RequestContext, ResultsPage, TypedBody,
+    VersionPolicy, WhichPage,
+};
 use lldpd_api::LldpdApi;
-use lldpd_types::build_info::BuildInfo;
-use lldpd_types::interfaces::Interface;
-use lldpd_types::interfaces::InterfaceAdd;
-use lldpd_types::interfaces::InterfaceAddressPathParams;
-use lldpd_types::interfaces::InterfaceCapabilityPathParams;
-use lldpd_types::interfaces::InterfacePathParams;
-use lldpd_types::neighbor::Neighbor;
-use lldpd_types::neighbor::NeighborId;
-use lldpd_types::neighbor::NeighborToken;
-use lldpd_types::switch::SwitchIdentifiers;
-use lldpd_types::system_info::ChassisId;
-use lldpd_types::system_info::PortId;
-use lldpd_types::system_info::SystemAddressPathParams;
-use lldpd_types::system_info::SystemCapabilityPathParams;
-use slog::debug;
-use slog::error;
-use slog::info;
-use slog::o;
+use lldpd_types::{
+    build_info::BuildInfo,
+    interfaces::{
+        Interface, InterfaceAdd, InterfaceAddressPathParams,
+        InterfaceCapabilityPathParams, InterfacePathParams,
+    },
+    neighbor::{Neighbor, NeighborId, NeighborToken},
+    switch::SwitchIdentifiers,
+    system_info::{
+        ChassisId, PortId, SystemAddressPathParams, SystemCapabilityPathParams,
+    },
+};
+use slog::{debug, error, info, o};
 
-use crate::interfaces;
-use crate::Global;
-use crate::LldpdError;
+use crate::{interfaces, Global, LldpdError};
 
 type ApiServer = dropshot::HttpServer<Arc<Global>>;
 

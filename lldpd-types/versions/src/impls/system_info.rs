@@ -4,8 +4,7 @@
 //
 // Copyright 2026 Oxide Computer Company
 
-use std::fmt;
-use std::str::FromStr;
+use std::{fmt, str::FromStr};
 
 use thiserror::Error;
 

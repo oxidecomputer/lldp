@@ -4,8 +4,7 @@
 //
 // Copyright 2026 Oxide Computer Company
 
-use std::fmt;
-use std::net::IpAddr;
+use std::{fmt, net::IpAddr};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

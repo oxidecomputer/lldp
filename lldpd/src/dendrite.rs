@@ -4,16 +4,13 @@
 
 // Copyright 2024 Oxide Computer Company
 
-use slog::error;
-use slog::info;
+use slog::{error, info};
 
-use crate::Global;
-use crate::LldpdError;
-use crate::LldpdResult;
-use dpd_client::types::LinkId;
-use dpd_client::types::PortId;
-use dpd_client::Client;
-use dpd_client::ClientState;
+use crate::{Global, LldpdError, LldpdResult};
+use dpd_client::{
+    types::{LinkId, PortId},
+    Client, ClientState,
+};
 use lldpd_types::system_info::MacAddr;
 
 fn parse_link_name(name: &str) -> LldpdResult<(PortId, LinkId)> {
@@ -72,10 +69,8 @@ async fn dpd_version(log: &slog::Logger, client: &Client) -> String {
 
 #[cfg(feature = "smf")]
 mod dendrite_smf {
-    use crate::LldpdError;
-    use crate::LldpdResult;
-    use slog::error;
-    use slog::info;
+    use crate::{LldpdError, LldpdResult};
+    use slog::{error, info};
     use std::collections::HashSet;
 
     const IPADM: &str = "/usr/sbin/ipadm";

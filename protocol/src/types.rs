@@ -4,14 +4,11 @@
 
 // Copyright 2024 Oxide Computer Company
 
-use std::collections::BTreeSet;
-use std::fmt;
-use std::net::IpAddr;
+use std::{collections::BTreeSet, fmt, net::IpAddr};
 
 use anyhow::anyhow;
 use schemars::JsonSchema;
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::packet::LldpTlv;
 use lldpd_types::system_info::{
