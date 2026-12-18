@@ -6,8 +6,6 @@
 
 use std::net::IpAddr;
 
-use protocol::macaddr::MacAddr;
-use protocol::types::InterfaceNum;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -35,27 +33,27 @@ pub enum NetworkAddress {
     Ieee802(Vec<u8>),
 }
 
-impl From<protocol::types::NetworkAddress> for NetworkAddress {
-    fn from(old: protocol::types::NetworkAddress) -> Self {
+impl From<v1::system_info::NetworkAddress> for NetworkAddress {
+    fn from(old: v1::system_info::NetworkAddress) -> Self {
         match old {
-            protocol::types::NetworkAddress::IpAddr(ip) => {
+            v1::system_info::NetworkAddress::IpAddr(ip) => {
                 NetworkAddress::IpAddr(ip)
             }
-            protocol::types::NetworkAddress::IEEE802(addr) => {
+            v1::system_info::NetworkAddress::IEEE802(addr) => {
                 NetworkAddress::Ieee802(addr)
             }
         }
     }
 }
 
-impl From<NetworkAddress> for protocol::types::NetworkAddress {
+impl From<NetworkAddress> for v1::system_info::NetworkAddress {
     fn from(new: NetworkAddress) -> Self {
         match new {
             NetworkAddress::IpAddr(ip) => {
-                protocol::types::NetworkAddress::IpAddr(ip)
+                v1::system_info::NetworkAddress::IpAddr(ip)
             }
             NetworkAddress::Ieee802(addr) => {
-                protocol::types::NetworkAddress::IEEE802(addr)
+                v1::system_info::NetworkAddress::IEEE802(addr)
             }
         }
     }
@@ -64,24 +62,14 @@ impl From<NetworkAddress> for protocol::types::NetworkAddress {
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, JsonSchema, Serialize)]
 pub struct ManagementAddress {
     pub addr: NetworkAddress,
-    pub interface_num: InterfaceNum,
+    pub interface_num: v1::system_info::InterfaceNum,
     pub oid: Option<Vec<u8>>,
 }
 
-impl From<protocol::types::ManagementAddress> for ManagementAddress {
-    fn from(old: protocol::types::ManagementAddress) -> Self {
-        ManagementAddress {
-            addr: NetworkAddress::from(old.addr),
-            interface_num: old.interface_num,
-            oid: old.oid,
-        }
-    }
-}
-
-impl From<ManagementAddress> for protocol::types::ManagementAddress {
+impl From<ManagementAddress> for v1::system_info::ManagementAddress {
     fn from(new: ManagementAddress) -> Self {
-        protocol::types::ManagementAddress {
-            addr: protocol::types::NetworkAddress::from(new.addr),
+        v1::system_info::ManagementAddress {
+            addr: v1::system_info::NetworkAddress::from(new.addr),
             interface_num: new.interface_num,
             oid: new.oid,
         }
@@ -105,63 +93,63 @@ pub enum ChassisId {
     ChassisComponent(String), // RFC 6993
     InterfaceAlias(String),   // RFC 2863
     PortComponent(String),    // RFC 6993
-    MacAddress(MacAddr),
+    MacAddress(v1::system_info::MacAddr),
     NetworkAddress(NetworkAddress),
     InterfaceName(String), // RFC 2863
     LocallyAssigned(String),
 }
 
-impl From<protocol::types::ChassisId> for ChassisId {
-    fn from(old: protocol::types::ChassisId) -> Self {
+impl From<v1::system_info::ChassisId> for ChassisId {
+    fn from(old: v1::system_info::ChassisId) -> Self {
         match old {
-            protocol::types::ChassisId::ChassisComponent(s) => {
+            v1::system_info::ChassisId::ChassisComponent(s) => {
                 ChassisId::ChassisComponent(s)
             }
-            protocol::types::ChassisId::InterfaceAlias(s) => {
+            v1::system_info::ChassisId::InterfaceAlias(s) => {
                 ChassisId::InterfaceAlias(s)
             }
-            protocol::types::ChassisId::PortComponent(s) => {
+            v1::system_info::ChassisId::PortComponent(s) => {
                 ChassisId::PortComponent(s)
             }
-            protocol::types::ChassisId::MacAddress(mac) => {
+            v1::system_info::ChassisId::MacAddress(mac) => {
                 ChassisId::MacAddress(mac)
             }
-            protocol::types::ChassisId::NetworkAddress(addr) => {
+            v1::system_info::ChassisId::NetworkAddress(addr) => {
                 ChassisId::NetworkAddress(NetworkAddress::from(addr))
             }
-            protocol::types::ChassisId::InterfaceName(s) => {
+            v1::system_info::ChassisId::InterfaceName(s) => {
                 ChassisId::InterfaceName(s)
             }
-            protocol::types::ChassisId::LocallyAssigned(s) => {
+            v1::system_info::ChassisId::LocallyAssigned(s) => {
                 ChassisId::LocallyAssigned(s)
             }
         }
     }
 }
 
-impl From<ChassisId> for protocol::types::ChassisId {
+impl From<ChassisId> for v1::system_info::ChassisId {
     fn from(new: ChassisId) -> Self {
         match new {
             ChassisId::ChassisComponent(s) => {
-                protocol::types::ChassisId::ChassisComponent(s)
+                v1::system_info::ChassisId::ChassisComponent(s)
             }
             ChassisId::InterfaceAlias(s) => {
-                protocol::types::ChassisId::InterfaceAlias(s)
+                v1::system_info::ChassisId::InterfaceAlias(s)
             }
             ChassisId::PortComponent(s) => {
-                protocol::types::ChassisId::PortComponent(s)
+                v1::system_info::ChassisId::PortComponent(s)
             }
             ChassisId::MacAddress(mac) => {
-                protocol::types::ChassisId::MacAddress(mac)
+                v1::system_info::ChassisId::MacAddress(mac)
             }
             ChassisId::NetworkAddress(addr) => {
-                protocol::types::ChassisId::NetworkAddress(addr.into())
+                v1::system_info::ChassisId::NetworkAddress(addr.into())
             }
             ChassisId::InterfaceName(s) => {
-                protocol::types::ChassisId::InterfaceName(s)
+                v1::system_info::ChassisId::InterfaceName(s)
             }
             ChassisId::LocallyAssigned(s) => {
-                protocol::types::ChassisId::LocallyAssigned(s)
+                v1::system_info::ChassisId::LocallyAssigned(s)
             }
         }
     }
@@ -183,60 +171,60 @@ impl From<ChassisId> for protocol::types::ChassisId {
 pub enum PortId {
     InterfaceAlias(String), // RFC 2863
     PortComponent(String),  //  RFC 6933
-    MacAddress(MacAddr),
+    MacAddress(v1::system_info::MacAddr),
     NetworkAddress(NetworkAddress),
     InterfaceName(String),  // RFC 2863
     AgentCircuitId(String), // RFC 3046
     LocallyAssigned(String),
 }
 
-impl From<protocol::types::PortId> for PortId {
-    fn from(old: protocol::types::PortId) -> Self {
+impl From<v1::system_info::PortId> for PortId {
+    fn from(old: v1::system_info::PortId) -> Self {
         match old {
-            protocol::types::PortId::InterfaceAlias(s) => {
+            v1::system_info::PortId::InterfaceAlias(s) => {
                 PortId::InterfaceAlias(s)
             }
-            protocol::types::PortId::PortComponent(s) => {
+            v1::system_info::PortId::PortComponent(s) => {
                 PortId::PortComponent(s)
             }
-            protocol::types::PortId::MacAddress(mac) => PortId::MacAddress(mac),
-            protocol::types::PortId::NetworkAddress(addr) => {
+            v1::system_info::PortId::MacAddress(mac) => PortId::MacAddress(mac),
+            v1::system_info::PortId::NetworkAddress(addr) => {
                 PortId::NetworkAddress(NetworkAddress::from(addr))
             }
-            protocol::types::PortId::InterfaceName(s) => {
+            v1::system_info::PortId::InterfaceName(s) => {
                 PortId::InterfaceName(s)
             }
-            protocol::types::PortId::AgentCircuitId(s) => {
+            v1::system_info::PortId::AgentCircuitId(s) => {
                 PortId::AgentCircuitId(s)
             }
-            protocol::types::PortId::LocallyAssigned(s) => {
+            v1::system_info::PortId::LocallyAssigned(s) => {
                 PortId::LocallyAssigned(s)
             }
         }
     }
 }
 
-impl From<PortId> for protocol::types::PortId {
+impl From<PortId> for v1::system_info::PortId {
     fn from(new: PortId) -> Self {
         match new {
             PortId::InterfaceAlias(s) => {
-                protocol::types::PortId::InterfaceAlias(s)
+                v1::system_info::PortId::InterfaceAlias(s)
             }
             PortId::PortComponent(s) => {
-                protocol::types::PortId::PortComponent(s)
+                v1::system_info::PortId::PortComponent(s)
             }
-            PortId::MacAddress(mac) => protocol::types::PortId::MacAddress(mac),
+            PortId::MacAddress(mac) => v1::system_info::PortId::MacAddress(mac),
             PortId::NetworkAddress(addr) => {
-                protocol::types::PortId::NetworkAddress(addr.into())
+                v1::system_info::PortId::NetworkAddress(addr.into())
             }
             PortId::InterfaceName(s) => {
-                protocol::types::PortId::InterfaceName(s)
+                v1::system_info::PortId::InterfaceName(s)
             }
             PortId::AgentCircuitId(s) => {
-                protocol::types::PortId::AgentCircuitId(s)
+                v1::system_info::PortId::AgentCircuitId(s)
             }
             PortId::LocallyAssigned(s) => {
-                protocol::types::PortId::LocallyAssigned(s)
+                v1::system_info::PortId::LocallyAssigned(s)
             }
         }
     }
@@ -273,81 +261,81 @@ pub enum SystemCapabilities {
     MacRelayComponent,
 }
 
-impl From<protocol::types::SystemCapabilities> for SystemCapabilities {
-    fn from(old: protocol::types::SystemCapabilities) -> Self {
+impl From<v1::system_info::SystemCapabilities> for SystemCapabilities {
+    fn from(old: v1::system_info::SystemCapabilities) -> Self {
         match old {
-            protocol::types::SystemCapabilities::Other => {
+            v1::system_info::SystemCapabilities::Other => {
                 SystemCapabilities::Other
             }
-            protocol::types::SystemCapabilities::Repeater => {
+            v1::system_info::SystemCapabilities::Repeater => {
                 SystemCapabilities::Repeater
             }
-            protocol::types::SystemCapabilities::MacBridgeComponent => {
+            v1::system_info::SystemCapabilities::MacBridgeComponent => {
                 SystemCapabilities::MacBridgeComponent
             }
-            protocol::types::SystemCapabilities::AccessPoint => {
+            v1::system_info::SystemCapabilities::AccessPoint => {
                 SystemCapabilities::AccessPoint
             }
-            protocol::types::SystemCapabilities::Router => {
+            v1::system_info::SystemCapabilities::Router => {
                 SystemCapabilities::Router
             }
-            protocol::types::SystemCapabilities::Telephone => {
+            v1::system_info::SystemCapabilities::Telephone => {
                 SystemCapabilities::Telephone
             }
-            protocol::types::SystemCapabilities::Docsis => {
+            v1::system_info::SystemCapabilities::Docsis => {
                 SystemCapabilities::Docsis
             }
-            protocol::types::SystemCapabilities::StationOnly => {
+            v1::system_info::SystemCapabilities::StationOnly => {
                 SystemCapabilities::StationOnly
             }
-            protocol::types::SystemCapabilities::CVlanComponent => {
+            v1::system_info::SystemCapabilities::CVlanComponent => {
                 SystemCapabilities::CVlanComponent
             }
-            protocol::types::SystemCapabilities::SVlanComponent => {
+            v1::system_info::SystemCapabilities::SVlanComponent => {
                 SystemCapabilities::SVlanComponent
             }
-            protocol::types::SystemCapabilities::MacRelayComponent => {
+            v1::system_info::SystemCapabilities::MacRelayComponent => {
                 SystemCapabilities::MacRelayComponent
             }
         }
     }
 }
 
-impl From<SystemCapabilities> for protocol::types::SystemCapabilities {
+impl From<SystemCapabilities> for v1::system_info::SystemCapabilities {
     fn from(new: SystemCapabilities) -> Self {
         match new {
             SystemCapabilities::Other => {
-                protocol::types::SystemCapabilities::Other
+                v1::system_info::SystemCapabilities::Other
             }
             SystemCapabilities::Repeater => {
-                protocol::types::SystemCapabilities::Repeater
+                v1::system_info::SystemCapabilities::Repeater
             }
             SystemCapabilities::MacBridgeComponent => {
-                protocol::types::SystemCapabilities::MacBridgeComponent
+                v1::system_info::SystemCapabilities::MacBridgeComponent
             }
             SystemCapabilities::AccessPoint => {
-                protocol::types::SystemCapabilities::AccessPoint
+                v1::system_info::SystemCapabilities::AccessPoint
             }
             SystemCapabilities::Router => {
-                protocol::types::SystemCapabilities::Router
+                v1::system_info::SystemCapabilities::Router
             }
             SystemCapabilities::Telephone => {
-                protocol::types::SystemCapabilities::Telephone
+                v1::system_info::SystemCapabilities::Telephone
             }
             SystemCapabilities::Docsis => {
-                protocol::types::SystemCapabilities::Docsis
+                v1::system_info::SystemCapabilities::Docsis
             }
             SystemCapabilities::StationOnly => {
-                protocol::types::SystemCapabilities::StationOnly
+                v1::system_info::SystemCapabilities::StationOnly
             }
             SystemCapabilities::CVlanComponent => {
-                protocol::types::SystemCapabilities::CVlanComponent
+                v1::system_info::SystemCapabilities::CVlanComponent
             }
             SystemCapabilities::SVlanComponent => {
-                protocol::types::SystemCapabilities::SVlanComponent
+                v1::system_info::SystemCapabilities::SVlanComponent
             }
             SystemCapabilities::MacRelayComponent => {
-                protocol::types::SystemCapabilities::MacRelayComponent
+                v1::system_info::SystemCapabilities::MacRelayComponent
             }
         }
     }
@@ -394,17 +382,17 @@ impl From<SystemInfo> for v1::system_info::SystemInfo {
             capabilities_available: new
                 .capabilities_available
                 .into_iter()
-                .map(protocol::types::SystemCapabilities::from)
+                .map(v1::system_info::SystemCapabilities::from)
                 .collect(),
             capabilities_enabled: new
                 .capabilities_enabled
                 .into_iter()
-                .map(protocol::types::SystemCapabilities::from)
+                .map(v1::system_info::SystemCapabilities::from)
                 .collect(),
             management_addresses: new
                 .management_addresses
                 .into_iter()
-                .map(protocol::types::ManagementAddress::from)
+                .map(v1::system_info::ManagementAddress::from)
                 .collect(),
             organizationally_specific: new.organizationally_specific,
         }
@@ -415,54 +403,14 @@ impl From<SystemInfo> for v1::system_info::SystemInfo {
 mod tests {
     use std::net::{IpAddr, Ipv4Addr};
 
-    use protocol::macaddr::MacAddr;
-    use protocol::types::{InterfaceNum, NetworkAddress};
+    use super::{
+        ChassisId, ManagementAddress, NetworkAddress, PortId,
+        SystemCapabilities,
+    };
+    use crate::v1;
 
-    use super::{ChassisId, ManagementAddress, PortId, SystemCapabilities};
-
-    #[test]
-    fn management_address_conversions_preserve_variant() {
-        let all = [
-            protocol::types::ManagementAddress {
-                addr: NetworkAddress::IpAddr(IpAddr::V4(Ipv4Addr::LOCALHOST)),
-                interface_num: InterfaceNum::IfIndex(1),
-                oid: None,
-            },
-            protocol::types::ManagementAddress {
-                addr: NetworkAddress::IEEE802(vec![1, 2, 3, 4, 5, 6]),
-                interface_num: InterfaceNum::PortNumber(2),
-                oid: Some(vec![7, 8]),
-            },
-        ];
-        for old in all {
-            let new = ManagementAddress::from(old.clone());
-            assert_eq!(protocol::types::ManagementAddress::from(new), old);
-        }
-    }
-
-    #[test]
-    fn network_address_wire_keys() {
-        let ip = super::NetworkAddress::IpAddr(IpAddr::V4(Ipv4Addr::LOCALHOST));
-        let ieee = super::NetworkAddress::Ieee802(vec![1, 2]);
-        assert_eq!(
-            serde_json::to_value(&ip).expect("serialized NetworkAddress"),
-            serde_json::json!({ "ip_addr": "127.0.0.1" }),
-        );
-        assert_eq!(
-            serde_json::to_value(&ieee).expect("serialized NetworkAddress"),
-            serde_json::json!({ "ieee802": [1, 2] }),
-        );
-    }
-
-    #[test]
-    fn system_capabilities_conversions_preserve_variant() {
-        for raw in 1u16..=11 {
-            let old = protocol::types::SystemCapabilities::try_from(raw)
-                .expect("capability index is in range");
-            let new = SystemCapabilities::from(old);
-            assert_eq!(format!("{new:?}"), format!("{old:?}"));
-            assert_eq!(protocol::types::SystemCapabilities::from(new), old);
-        }
+    fn mac() -> v1::system_info::MacAddr {
+        v1::system_info::MacAddr::from([1, 2, 3, 4, 5, 6])
     }
 
     fn wire_key<T: serde::Serialize>(value: &T) -> String {
@@ -473,45 +421,105 @@ mod tests {
     }
 
     #[test]
+    fn management_address_converts_to_v1() {
+        let new = ManagementAddress {
+            addr: NetworkAddress::Ieee802(vec![1, 2, 3, 4, 5, 6]),
+            interface_num: v1::system_info::InterfaceNum::PortNumber(2),
+            oid: Some(vec![7, 8]),
+        };
+        assert_eq!(
+            v1::system_info::ManagementAddress::from(new),
+            v1::system_info::ManagementAddress {
+                addr: v1::system_info::NetworkAddress::IEEE802(vec![
+                    1, 2, 3, 4, 5, 6
+                ]),
+                interface_num: v1::system_info::InterfaceNum::PortNumber(2),
+                oid: Some(vec![7, 8]),
+            },
+        );
+    }
+
+    #[test]
+    fn network_address_conversions_preserve_variant() {
+        let all = [
+            (
+                v1::system_info::NetworkAddress::IpAddr(IpAddr::V4(
+                    Ipv4Addr::LOCALHOST,
+                )),
+                serde_json::json!({ "ip_addr": "127.0.0.1" }),
+            ),
+            (
+                v1::system_info::NetworkAddress::IEEE802(vec![1, 2]),
+                serde_json::json!({ "ieee802": [1, 2] }),
+            ),
+        ];
+        for (old, expected) in all {
+            let new = NetworkAddress::from(old.clone());
+            assert_eq!(
+                serde_json::to_value(&new).expect("serialized NetworkAddress"),
+                expected,
+            );
+            assert_eq!(v1::system_info::NetworkAddress::from(new), old);
+        }
+    }
+
+    #[test]
+    fn system_capabilities_conversions_preserve_variant() {
+        let all = [
+            v1::system_info::SystemCapabilities::Other,
+            v1::system_info::SystemCapabilities::Repeater,
+            v1::system_info::SystemCapabilities::MacBridgeComponent,
+            v1::system_info::SystemCapabilities::AccessPoint,
+            v1::system_info::SystemCapabilities::Router,
+            v1::system_info::SystemCapabilities::Telephone,
+            v1::system_info::SystemCapabilities::Docsis,
+            v1::system_info::SystemCapabilities::StationOnly,
+            v1::system_info::SystemCapabilities::CVlanComponent,
+            v1::system_info::SystemCapabilities::SVlanComponent,
+            v1::system_info::SystemCapabilities::MacRelayComponent,
+        ];
+        for old in all {
+            let new = SystemCapabilities::from(old);
+            assert_eq!(format!("{new:?}"), format!("{old:?}"));
+            assert_eq!(v1::system_info::SystemCapabilities::from(new), old);
+        }
+    }
+
+    #[test]
     fn chassis_id_conversions_preserve_variant() {
         let all = [
             (
-                protocol::types::ChassisId::ChassisComponent("a".to_string()),
+                v1::system_info::ChassisId::ChassisComponent("a".to_string()),
                 "chassis_component",
             ),
             (
-                protocol::types::ChassisId::InterfaceAlias("b".to_string()),
+                v1::system_info::ChassisId::InterfaceAlias("b".to_string()),
                 "interface_alias",
             ),
             (
-                protocol::types::ChassisId::PortComponent("c".to_string()),
+                v1::system_info::ChassisId::PortComponent("c".to_string()),
                 "port_component",
             ),
+            (v1::system_info::ChassisId::MacAddress(mac()), "mac_address"),
             (
-                protocol::types::ChassisId::MacAddress(MacAddr::new(
-                    1, 2, 3, 4, 5, 6,
-                )),
-                "mac_address",
-            ),
-            (
-                protocol::types::ChassisId::NetworkAddress(
-                    NetworkAddress::IEEE802(vec![1, 2, 3]),
+                v1::system_info::ChassisId::NetworkAddress(
+                    v1::system_info::NetworkAddress::IEEE802(vec![1, 2, 3]),
                 ),
                 "network_address",
             ),
             (
-                protocol::types::ChassisId::InterfaceName("d".to_string()),
+                v1::system_info::ChassisId::InterfaceName("d".to_string()),
                 "interface_name",
             ),
             (
-                protocol::types::ChassisId::LocallyAssigned("e".to_string()),
+                v1::system_info::ChassisId::LocallyAssigned("e".to_string()),
                 "locally_assigned",
             ),
         ];
         for (old, expected_key) in all {
             let new = ChassisId::from(old.clone());
             assert_eq!(wire_key(&new), expected_key);
-            assert_eq!(protocol::types::ChassisId::from(new), old);
+            assert_eq!(v1::system_info::ChassisId::from(new), old);
         }
     }
 
@@ -519,42 +527,39 @@ mod tests {
     fn port_id_conversions_preserve_variant() {
         let all = [
             (
-                protocol::types::PortId::InterfaceAlias("a".to_string()),
+                v1::system_info::PortId::InterfaceAlias("a".to_string()),
                 "interface_alias",
             ),
             (
-                protocol::types::PortId::PortComponent("b".to_string()),
+                v1::system_info::PortId::PortComponent("b".to_string()),
                 "port_component",
             ),
+            (v1::system_info::PortId::MacAddress(mac()), "mac_address"),
             (
-                protocol::types::PortId::MacAddress(MacAddr::new(
-                    1, 2, 3, 4, 5, 6,
-                )),
-                "mac_address",
-            ),
-            (
-                protocol::types::PortId::NetworkAddress(
-                    NetworkAddress::IpAddr(IpAddr::V4(Ipv4Addr::LOCALHOST)),
+                v1::system_info::PortId::NetworkAddress(
+                    v1::system_info::NetworkAddress::IpAddr(IpAddr::V4(
+                        Ipv4Addr::LOCALHOST,
+                    )),
                 ),
                 "network_address",
             ),
             (
-                protocol::types::PortId::InterfaceName("c".to_string()),
+                v1::system_info::PortId::InterfaceName("c".to_string()),
                 "interface_name",
             ),
             (
-                protocol::types::PortId::AgentCircuitId("d".to_string()),
+                v1::system_info::PortId::AgentCircuitId("d".to_string()),
                 "agent_circuit_id",
             ),
             (
-                protocol::types::PortId::LocallyAssigned("e".to_string()),
+                v1::system_info::PortId::LocallyAssigned("e".to_string()),
                 "locally_assigned",
             ),
         ];
         for (old, expected_key) in all {
             let new = PortId::from(old.clone());
             assert_eq!(wire_key(&new), expected_key);
-            assert_eq!(protocol::types::PortId::from(new), old);
+            assert_eq!(v1::system_info::PortId::from(new), old);
         }
     }
 }

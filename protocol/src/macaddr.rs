@@ -136,11 +136,8 @@ impl fmt::Display for MacAddr {
 
 impl fmt::Debug for MacAddr {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(
-            f,
-            "{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
-            self.a[0], self.a[1], self.a[2], self.a[3], self.a[4], self.a[5]
-        )
+        // defer to Display impl
+        write!(f, "{self}")
     }
 }
 

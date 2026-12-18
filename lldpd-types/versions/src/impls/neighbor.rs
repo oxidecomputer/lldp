@@ -7,12 +7,13 @@
 use protocol::types::Lldpdu;
 
 use crate::latest::neighbor::NeighborId;
+use crate::latest::system_info::{ChassisId, PortId};
 
 impl NeighborId {
     pub fn new(lldpdu: &Lldpdu) -> Self {
         NeighborId {
-            chassis_id: lldpdu.chassis_id.clone(),
-            port_id: lldpdu.port_id.clone(),
+            chassis_id: ChassisId::from(lldpdu.chassis_id.clone()).into(),
+            port_id: PortId::from(lldpdu.port_id.clone()).into(),
         }
     }
 }

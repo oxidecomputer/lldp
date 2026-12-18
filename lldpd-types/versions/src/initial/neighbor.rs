@@ -5,11 +5,10 @@
 // Copyright 2026 Oxide Computer Company
 
 use chrono::{DateTime, Utc};
-use protocol::types::{ChassisId, PortId};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::system_info::SystemInfo;
+use super::system_info::{ChassisId, PortId, SystemInfo};
 
 /// Represents a cursor into a paginated request for the contents of the neighbor
 /// list.

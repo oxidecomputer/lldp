@@ -546,12 +546,8 @@ impl LldpdApi for LldpdApiImpl {
         ResultsPage::new(neighbors, &EmptyScanParams {}, |n: &Neighbor, _| {
             NeighborToken {
                 id: NeighborId {
-                    chassis_id: protocol::ChassisId::from(
-                        n.system_info.chassis_id.clone(),
-                    ),
-                    port_id: protocol::PortId::from(
-                        n.system_info.port_id.clone(),
-                    ),
+                    chassis_id: n.system_info.chassis_id.clone().into(),
+                    port_id: n.system_info.port_id.clone().into(),
                 },
             }
         })

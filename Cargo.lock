@@ -2282,7 +2282,6 @@ dependencies = [
  "dropshot 0.18.0",
  "dropshot-api-manager-types",
  "lldpd-types-versions",
- "protocol 0.1.0",
  "schemars",
  "serde",
 ]
